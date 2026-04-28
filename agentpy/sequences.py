@@ -27,25 +27,12 @@ class AgentSequence:
             return AttrIter(self, attr=name)
 
     def _set(self, key, value):
-        object.__setattr__(self, key, value)
+        pass
 
     @staticmethod
     def _obj_gen(model, n, cls, *args, **kwargs):
         """ Generate objects for sequence. """
-
-        if cls is None:
-            cls = ap.Agent
-
-        if args != tuple():
-            raise AgentpyError(
-                "Sequences no longer accept extra arguments without a keyword."
-                f" Please assign a keyword to the following arguments: {args}")
-
-        for i in range(n):
-            # AttrIter values get broadcasted among agents
-            i_kwargs = {k: arg[i] if isinstance(arg, AttrIter) else arg
-                        for k, arg in kwargs.items()}
-            yield cls(model, **i_kwargs)
+        pass
 
 
 # Attribute List ------------------------------------------------------------ #
@@ -71,8 +58,7 @@ class AttrIter(AgentSequence, Sequence):
 
     @staticmethod
     def _iter_attr(a, s):
-        for o in s:
-            yield getattr(o, a)
+        pass
 
     def __iter__(self):
         """ Iterate through source list based on attribute. """
@@ -170,13 +156,7 @@ def _random(model, gen, obj_list, n=1, replace=False):
     Returns:
         AgentIter: The selected agents.
     """
-    if n == 1:
-        selection = [gen.choice(obj_list)]
-    elif replace is False:
-        selection = gen.sample(obj_list, k=n)
-    else:
-        selection = gen.choices(obj_list, k=n)
-    return AgentIter(model, selection)
+    pass
 
 
 class AgentList(AgentSequence, list):
@@ -282,7 +262,7 @@ class AgentList(AgentSequence, list):
             selection (list of bool): List with same length as the agent list.
                 Positions that return True will be selected.
         """
-        return AgentList(self.model, [a for a, s in zip(self, selection) if s])
+        pass
 
     def random(self, n=1, replace=False):
         """ Creates a random sample of agents.
@@ -296,7 +276,7 @@ class AgentList(AgentSequence, list):
         Returns:
             AgentIter: The selected agents.
         """
-        return _random(self.model, self.model.random, self, n, replace)
+        pass
 
     def sort(self, var_key, reverse=False):
         """ Sorts the list in-place, and returns self.
@@ -306,13 +286,11 @@ class AgentList(AgentSequence, list):
                 the list will be sorted from lowest value to highest.
             reverse (bool, optional): Reverse sorting (default False).
         """
-        super().sort(key=lambda x: x[var_key], reverse=reverse)
-        return self
+        pass
 
     def shuffle(self):
         """ Shuffles the list in-place, and returns self. """
-        self.model.random.shuffle(self)
-        return self
+        pass
 
 
 class AgentDList(AgentSequence, ListDict):
@@ -390,7 +368,7 @@ class AgentDList(AgentSequence, ListDict):
         Returns:
             AgentIter: The selected agents.
         """
-        return _random(self.model, self.model.random, self.items, n, replace)
+        pass
 
     def select(self, selection):
         """ Returns a new :class:`AgentList` based on `selection`.
@@ -399,8 +377,7 @@ class AgentDList(AgentSequence, ListDict):
             selection (list of bool): List with same length as the agent list.
                 Positions that return True will be selected.
         """
-        return AgentList(
-            self.model, [a for a, s in zip(self.items, selection) if s])
+        pass
 
     def sort(self, var_key, reverse=False):
         """ Returns a new sorted :class:`AgentList`.
@@ -410,19 +387,17 @@ class AgentDList(AgentSequence, ListDict):
                 the list will be sorted from lowest value to highest.
             reverse (bool, optional): Reverse sorting (default False).
         """
-        agentlist = AgentList(self.model, self)
-        agentlist.sort(var_key=var_key, reverse=reverse)
-        return agentlist
+        pass
 
     def shuffle(self):
         """ Return :class:`AgentIter` over the content of the group
          with the order of objects being shuffled. """
-        return AgentDListIter(self.model, self, shuffle=True)
+        pass
 
     def buffer(self):
         """ Return :class:`AgentIter` over the content of the group
          that supports deletion of objects from the group during iteration. """
-        return AgentDListIter(self.model, self, buffer=True)
+        pass
 
 
 class AgentSet(AgentSequence, set):
@@ -480,11 +455,11 @@ class AgentIter(AgentSequence):
 
     def to_list(self):
         """Returns an :class:`AgentList` of the iterator. """
-        return AgentList(self._model, self)
+        pass
 
     def to_dlist(self):
         """Returns an :class:`AgentDList` of the iterator. """
-        return AgentDList(self._model, self)
+        pass
 
 
 class AgentDListIter(AgentIter):
@@ -507,18 +482,11 @@ class AgentDListIter(AgentIter):
             return iter(self._source)
 
     def buffer(self):
-        object.__setattr__(self, '_buffer', True)
-        return self
+        pass
 
     def shuffle(self):
-        object.__setattr__(self, '_shuffle', True)
-        return self
+        pass
 
     def _buffered_iter(self):
         """ Iterate over source. """
-        items = self._source.items.copy()
-        if self._shuffle:
-            self._model.random.shuffle(items)
-        for a in items:
-            if a in self._source:
-                yield a
+        pass

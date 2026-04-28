@@ -55,71 +55,11 @@ def animate(model, fig, axs, plot, steps=None, seed=None,
             from IPython.display import HTML
             HTML(animation.to_jshtml())
     """
-
-    model.sim_setup(steps, seed)
-    model.create_output()
-    pre_steps = 0
-
-    for _ in range(skip):
-        model.sim_step()
-
-    def frames():
-        nonlocal model, pre_steps
-        if model.running is True:
-            while model.running:
-                if pre_steps < 2:  # Frames iterates twice before starting plot
-                    pre_steps += 1
-                else:
-                    model.sim_step()
-                    model.create_output()
-                yield model.t
-        else:  # Yield current if model stops before the animation starts
-            yield model.t
-
-    def update(t, m, axs, *fargs):  # noqa
-        nonlocal pre_steps
-        for ax in make_list(axs):
-            # Clear axes before each plot
-            ax.clear()
-        plot(m, axs, *fargs)  # Perform plot
-
-    save_count = 10000 if model._steps is np.nan else model._steps + 1
-
-    ani = FuncAnimation(
-        fig, update,
-        frames=frames,
-        fargs=(model, axs, *fargs),
-        save_count=save_count,  # Limits animation to 100 steps otherwise
-        **kwargs)  # noqa
-
-    plt.close()  # Don't display static plot
-    return ani
+    pass
 
 
 def _apply_colors(grid, color_dict, convert):
-    if color_dict is not None:
-        if None in color_dict:
-            def func(v):
-                return color_dict[None] if np.isnan(v) else color_dict[v]
-        else:
-            def func(v):
-                return np.nan if np.isnan(v) else color_dict[v]
-        grid = np.vectorize(func)(grid)
-    if convert is True:
-        def func(v):
-            # TODO Can be improved
-            if isinstance(v, str):
-                if v == 'nan':
-                    return 0., 0., 0., 0.
-                else:
-                    return to_rgba(v)
-            elif np.isnan(v):
-                return 0., 0., 0., 0.
-            else:
-                return to_rgba(v)
-        grid = np.vectorize(func)(grid)
-        grid = np.moveaxis(grid, 0, 2)
-    return grid
+    pass
 
 
 def gridplot(grid, color_dict=None, convert=False, ax=None, **kwargs):
@@ -140,11 +80,4 @@ def gridplot(grid, color_dict=None, convert=False, ax=None, **kwargs):
     Returns:
         :class:`matplotlib.image.AxesImage`  
     """
-    # TODO Make feature for legend
-    if color_dict is not None or convert:
-        grid = _apply_colors(grid, color_dict, convert)
-    if ax:
-        im = ax.imshow(grid, **kwargs)
-    else:
-        im = plt.imshow(grid, **kwargs)
-    return im
+    pass

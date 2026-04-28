@@ -161,90 +161,16 @@ class Sample:
     # Sampling methods ------------------------------------------------------ #
 
     def _assign_random_seeds(self, seed):
-        rng = random.Random(seed)
-        for parameters in self._sample:
-            parameters['seed'] = rng.getrandbits(128)
+        pass
 
     @staticmethod
     def _linspace(parameters, n, product=True):
 
-        params = {}
-        for k, v in parameters.items():
-            if isinstance(v, Range):
-                if n is None:
-                    raise AgentpyError(
-                        "Argument 'n' must be defined for Sample "
-                        "if there are parameters of type Range.")
-                if v.ints:
-                    p_range = np.linspace(v.vmin, v.vmax+1, n)
-                    p_range = [int(pv)-1 if pv == v.vmax+1 else int(pv)
-                               for pv in p_range]
-                else:
-                    p_range = np.linspace(v.vmin, v.vmax, n)
-                params[k] = p_range
-            elif isinstance(v, Values):
-                params[k] = v.values
-            else:
-                params[k] = [v]
-
-        if product:
-            # All possible combinations
-            combos = list(itertools.product(*params.values()))
-            sample = [{k: v for k, v in zip(params.keys(), c)} for c in combos]
-        else:
-            # Parallel combinations (index by index)
-            r = range(min([len(v) for v in params.values()]))
-            sample = [{k: v[i] for k, v in params.items()} for i in r]
-
-        return sample
+        pass
 
     def _saltelli(self, params, n, calc_second_order=True):
 
         # STEP 0 - Find variable parameters and check type
-        param_ranges_tuples = {}
-        for k, v in params.items():
-            if isinstance(v, Range):
-                if v.ints:
-                    # Integer conversion rounds down, +1 includes last integer
-                    param_ranges_tuples[k] = (v.vmin, v.vmax+1)
-                else:
-                    param_ranges_tuples[k] = (v.vmin, v.vmax)
-            elif isinstance(v, Values):
-                param_ranges_tuples[k] = (0, len(v))
-
-        # STEP 1 - Convert param_ranges to SALib Format
-        param_ranges_salib = param_tuples_to_salib(param_ranges_tuples)
-
-        # STEP 2 - Create SALib Sample
-        salib_sample = saltelli.sample(param_ranges_salib, n, calc_second_order)
-
-        # STEP 3 - Convert back to Agentpy Parameter Dict List and adjust values
-        ap_sample = []
-
-        for param_instance in salib_sample:
-
-            parameters = {}
-            parameters.update(params)
-
-            for i, key in enumerate(param_ranges_tuples.keys()):
-                p = param_instance[i]
-
-                # Convert to integer
-                if isinstance(params[key], Range) and params[key].ints:
-                    p = int(p) - 1 if p == params[key].vmax+1 else int(p)
-
-                # Convert to value
-                if isinstance(params[key], Values):
-                    p = int(p) - 1 if p == len(params[key]) else int(p)
-                    p = params[key].values[p]  # Find value
-                parameters[key] = p
-
-            ap_sample.append(parameters)
-
-        # STEP 4 - Log
-        self._log['salib_problem'] = param_ranges_salib
-        self._log['calc_second_order'] = calc_second_order
-
-        return ap_sample
+        pass
 
 

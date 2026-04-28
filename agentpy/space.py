@@ -70,23 +70,12 @@ class Space(SpatialEnvironment):
 
     @property
     def agents(self):
-        return AgentIter(self.model, self.positions.keys())
+        pass
 
     @property
     def kdtree(self):
         # Create new KDTree if necessary
-        if self._cKDTree is None and len(self.agents) > 0:
-            self._sorted_agents = []
-            self._sorted_agent_points = []
-            for a in self.agents:
-                self._sorted_agents.append(a)
-                self._sorted_agent_points.append(self.positions[a])
-            if self._torus:
-                self._cKDTree = spatial.cKDTree(self._sorted_agent_points,
-                                                boxsize=self.shape)
-            else:
-                self._cKDTree = spatial.cKDTree(self._sorted_agent_points)
-        return self._cKDTree  # Return existing or new KDTree
+        pass
 
     # Add and remove agents ------------------------------------------------- #
 
@@ -105,27 +94,11 @@ class Space(SpatialEnvironment):
             random (bool, optional):
                 Whether to choose random positions (default False).
         """
-
-        self._cKDTree = None  # Reset KDTree
-        if not positions:
-            n_agents = len(agents)
-            if random:
-                positions = [[self.model.random.random() * d_max
-                              for d_max in self.shape]
-                             for _ in range(n_agents)]
-            else:
-                positions = [np.zeros(self.ndim) for _ in range(n_agents)]
-
-        for agent, pos in zip(agents, positions):
-
-            pos = pos if isinstance(pos, np.ndarray) else np.array(pos)
-            self.positions[agent] = pos  # Add pos to agent_dict
+        pass
 
     def remove_agents(self, agents):
         """ Removes agents from the space. """
-        self._cKDTree = None  # Reset KDTree
-        for agent in make_list(agents):
-            del self.positions[agent]  # Remove agent from env
+        pass
 
     # Move and select agents ------------------------------------------------ #
 
@@ -134,20 +107,7 @@ class Space(SpatialEnvironment):
         # Border behavior
 
         # Connected - Jump to other side
-        if torus:
-            for i in range(len(position)):
-                while position[i] > shape[i]:
-                    position[i] -= shape[i]
-                while position[i] < 0:
-                    position[i] += shape[i]
-
-        # Not connected - Stop at border
-        else:
-            for i in range(len(position)):
-                if position[i] > shape[i]:
-                    position[i] = shape[i]
-                elif position[i] < 0:
-                    position[i] = 0
+        pass
 
     def move_to(self, agent, pos):
         """ Moves agent to new position.
@@ -156,10 +116,7 @@ class Space(SpatialEnvironment):
             agent (Agent): Instance of the agent.
             pos (array_like): New position of the agent.
         """
-
-        self._cKDTree = None  # Reset KDTree
-        self._border_behavior(pos, self.shape, self._torus)
-        self.positions[agent][...] = pos  # In-place
+        pass
 
     def move_by(self, agent, path):
         """ Moves agent to new position, relative to current position.
@@ -168,8 +125,7 @@ class Space(SpatialEnvironment):
             agent (Agent): Instance of the agent.
             path (array_like): Relative change of position.
         """
-        pos = [p + c for p, c in zip(self.positions[agent], path)]
-        self.move_to(agent, pos)
+        pass
 
     def neighbors(self, agent, distance):
         """ Select agent neighbors within a given distance.
@@ -183,13 +139,7 @@ class Space(SpatialEnvironment):
         Returns:
             AgentIter: Iterator over the selected neighbors.
         """
-
-        list_ids = self.kdtree.query_ball_point(
-            self.positions[agent], distance)
-
-        agents = [self._sorted_agents[list_id] for list_id in list_ids]
-        agents.remove(agent)  # Remove original agent
-        return AgentIter(self.model, agents)
+        pass
 
     def select(self, center, radius):
         """ Select agents within a given area.
@@ -201,9 +151,4 @@ class Space(SpatialEnvironment):
         Returns:
             AgentIter: Iterator over the selected agents.
         """
-        if self.kdtree:
-            list_ids = self.kdtree.query_ball_point(center, radius)
-            agents = [self._sorted_agents[list_id] for list_id in list_ids]
-            return AgentIter(self.model, agents)
-        else:
-            return AgentIter(self.model)
+        pass

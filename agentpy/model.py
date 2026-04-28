@@ -163,45 +163,19 @@ class Model(Object):
                 parameter values as keyword arguments and
                 returns a dictionary of reporters.
         """
-
-        superkwargs = kwargs
-
-        def agentpy_model_as_function(**kwargs):
-            model = cls(kwargs, **superkwargs)
-            model.run(display=False)
-            return model.reporters
-
-        agentpy_model_as_function.__doc__ = f"""
-        Performs a simulation of the model '{cls.__name__}'.
-        
-        Arguments:
-            **kwargs: Keyword arguments with parameter values.
-
-        Returns:
-            dict: Reporters of the model.
-        """
-
-        return agentpy_model_as_function
+        pass
 
     # Properties ------------------------------------------------------------ #
 
     @property
     def info(self):
-        rep = f"Agent-based model {{"
-        items = list(self.__dict__.items())
-        for k, v in items:
-            if k[0] != '_':
-                v = v._short_repr() if '_short_repr' in dir(v) else v
-                rep += f"\n'{k}': {v}"
-        rep += '\n}'
-        return InfoStr(rep)
+        pass
 
     # Handling object ids --------------------------------------------------- #
 
     def _new_id(self):
         """ Returns a new unique object id (int). """
-        self._id_counter += 1
-        return self._id_counter
+        pass
 
     # Recording ------------------------------------------------------------- #
 
@@ -248,11 +222,7 @@ class Model(Object):
                 1            3
                 2            6
         """
-        for rep_key in make_list(rep_keys):
-            if value is not None:
-                self.reporters[rep_key] = value
-            else:
-                self.reporters[rep_key] = getattr(self, rep_key)
+        pass
 
     # Placeholder methods for custom simulation methods --------------------- #
 
@@ -282,66 +252,28 @@ class Model(Object):
 
     def set_parameters(self, parameters):
         """ Adds and/or updates the parameters of the model. """
-        self.p.update(parameters)
+        pass
 
     def sim_setup(self, steps=None, seed=None):
         """ Prepares time-step 0 of the simulation.
         Initiates (additional) steps and the two random number generators,
         and then calls :func:`Model.setup` and :func:`Model.update`. """
-
-        # Prepare random number generators if initial run
-        if self._partly_run is False:
-            if seed is None:
-                if 'seed' in self.p:
-                    seed = self.p['seed']  # Take seed from parameters
-                else:
-                    seed = random.getrandbits(128)
-            if not ('report_seed' in self.p and not self.p['report_seed']):
-                self.report('seed', seed)
-            self.random = random.Random(seed)
-            npseed = self.random.getrandbits(128)
-            self.nprandom = np.random.default_rng(seed=npseed)
-
-        # Prepare simulation steps
-        if steps is None:
-            self._steps = self.p['steps'] if 'steps' in self.p else np.nan
-        else:
-            self._steps = self.t + steps
-
-        # Initiate simulation
-        self.running = True
-        self._partly_run = True
-
-        # Execute setup and first update
-        self.setup(**self._setup_kwargs)
-        self.update()
-
-        # Stop simulation if t too high
-        if self.t >= self._steps:
-            self.running = False
+        pass
 
     def sim_step(self):
         """ Proceeds the simulation by one step, incrementing `Model.t` by 1
         and then calling :func:`Model.step` and :func:`Model.update`."""
-        self.t += 1
-        self.step()
-        self.update()
-        if self.t >= self._steps:
-            self.running = False
+        pass
 
     def sim_reset(self):
         """ Reset model to initial conditions. """
-        # TODO Remove attributes
-        self.record = super().record
-        self.__init__(parameters=self.p,
-                      _run_id=self._run_id,
-                      **self._setup_kwargs)
+        pass
 
     # Main simulation method for direct use --------------------------------- #
 
     def stop(self):
         """ Stops :meth:`Model.run` during an active simulation. """
-        self.running = False
+        pass
 
     def run(self, steps=None, seed=None, display=True):
         """ Executes the simulation of the model.
@@ -371,25 +303,7 @@ class Model(Object):
             DataDict: Recorded variables and reporters.
 
         """
-
-        dt0 = datetime.now()
-        self.sim_setup(steps, seed)
-        while self.running:
-            self.sim_step()
-            if display:
-                print(f"\rCompleted: {self.t} steps", end='')
-        self.end()
-        self.create_output()
-
-        self.output.info['completed'] = True
-        self.output.info['created_objects'] = self._id_counter
-        self.output.info['completed_steps'] = self.t
-        self.output.info['run_time'] = ct = str(datetime.now() - dt0)
-
-        if display:
-            print(f"\nRun time: {ct}\nSimulation finished")
-
-        return self.output
+        pass
 
     # Data management ------------------------------------------------------- #
 
@@ -397,66 +311,6 @@ class Model(Object):
         """ Generates a :class:`DataDict` with dataframes of all recorded
         variables and reporters, which will be stored in :obj:`Model.output`.
         """
-
-        def output_from_obj_list(self, log_dict, columns):
-            # Aggregate logs per object type
-            # Log dict structure: {obj_type: obj_id: log}
-            obj_types = {}
-            for obj_type, log_subdict in log_dict.items():
-
-                if obj_type not in obj_types.keys():
-                    obj_types[obj_type] = {}
-
-                for obj_id, log in log_subdict.items():
-
-                    # Add object id/key to object log
-                    log['obj_id'] = [obj_id] * len(log['t'])
-
-                    # Add object log to aggregate log
-                    for k, v in log.items():
-                        if k not in obj_types[obj_type]:
-                            obj_types[obj_type][k] = []
-                        obj_types[obj_type][k].extend(v)
-
-            # Transform logs into dataframes
-            for obj_type, log in obj_types.items():
-                if obj_type == self.type:
-                    del log['obj_id']
-                    index_keys = ['t']
-                else:
-                    index_keys = ['obj_id', 't']
-                df = pd.DataFrame(log)
-                for k, v in columns.items():
-                    df[k] = v  # Set additional index columns
-                df = df.set_index(list(columns.keys()) + index_keys)
-                self.output['variables'][obj_type] = df
-
-        # 1 - Document parameters
-        if self.p:
-            self.output['parameters'] = DataDict()
-            self.output['parameters']['constants'] = self.p.copy()
-
-        # 2 - Define additional index columns
-        columns = {}
-        if self._run_id is not None:
-            if self._run_id[0] is not None:
-                columns['sample_id'] = self._run_id[0]
-            if len(self._run_id) > 1 and self._run_id[1] is not None:
-                columns['iteration'] = self._run_id[1]
-
-        # 3 - Create variable output
-        if self._logs:
-            self.output['variables'] = DataDict()
-            output_from_obj_list(self, self._logs, columns)
-
-        # 4 - Create reporters output
-        if self.reporters:
-            d = {k: [v] for k, v in self.reporters.items()}
-            for key, value in columns.items():
-                d[key] = value
-            df = pd.DataFrame(d)
-            if columns:
-                df = df.set_index(list(columns.keys()))
-            self.output['reporters'] = df
+        pass
 
 

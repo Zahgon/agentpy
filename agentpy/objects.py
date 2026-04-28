@@ -34,13 +34,11 @@ class Object:
 
     def _set_var_ignore(self):
         """Store current attributes to separate them from custom variables"""
-        self._var_ignore = [k for k in self.__dict__.keys() if k[0] != '_']
+        pass
 
     @property
     def vars(self):
-        return [k for k in self.__dict__.keys()
-                if k[0] != '_'
-                and k not in self._var_ignore]
+        pass
 
     def record(self, var_keys, value=None):
         """ Records an object's variables at the current time-step.
@@ -74,46 +72,11 @@ class Object:
 
                 a.record(a.vars)
         """
-
-        # Initial record call
-
-        # Connect log to the model's dict of logs
-        if self.type not in self.model._logs:
-            self.model._logs[self.type] = {}
-        self.model._logs[self.type][self.id] = self.log
-        self.log['t'] = [self.model.t]  # Initiate time dimension
-
-        # Perform initial recording
-        for var_key in make_list(var_keys):
-            v = getattr(self, var_key) if value is None else value
-            self.log[var_key] = [v]
-
-        # Set default recording function from now on
-        self.record = self._record  # noqa
+        pass
 
     def _record(self, var_keys, value=None):
 
-        for var_key in make_list(var_keys):
-
-            # Create empty lists
-            if var_key not in self.log:
-                self.log[var_key] = [None] * len(self.log['t'])
-
-            if self.model.t != self.log['t'][-1]:
-
-                # Create empty slot for new documented time step
-                for v in self.log.values():
-                    v.append(None)
-
-                # Store time step
-                self.log['t'][-1] = self.model.t
-
-            if value is None:
-                v = getattr(self, var_key)
-            else:
-                v = value
-
-            self.log[var_key][-1] = v
+        pass
 
     def setup(self, **kwargs):
         """This empty method is called automatically at the objects' creation.
@@ -134,9 +97,7 @@ class Object:
                     self.y = y  # Value defined in kwargs
                     self.z = self.p.z  # Value defined in parameters
         """
-
-        for k, v in kwargs.items():
-            setattr(self, k, v)
+        pass
 
 
 class SpatialEnvironment(Object):
@@ -149,6 +110,4 @@ class SpatialEnvironment(Object):
                 Name under which to record each position (default p).
                 A number will be added for each coordinate (e.g. p1, p2, ...).
         """
-        for agent, pos in self.positions.items():
-            for i, p in enumerate(pos):
-                agent.record(label+str(i), p)
+        pass

@@ -65,11 +65,11 @@ class Network(Object):
 
     @property
     def agents(self):
-        return AgentIter(self.model, self.positions.keys())
+        pass
 
     @property
     def nodes(self):
-        return AttrIter(self.graph.nodes)
+        pass
 
     # Add and remove nodes -------------------------------------------------- #
 
@@ -84,12 +84,7 @@ class Network(Object):
         Returns:
             AgentNode: The newly created node.
         """
-        self._i += 1
-        if label is None:
-            label = self._i
-        node = AgentNode(label=label)
-        self.graph.add_node(node)
-        return node
+        pass
 
     def remove_node(self, node):
         """ Removes a node from the network.
@@ -97,8 +92,7 @@ class Network(Object):
         Arguments:
             node (AgentNode): Node to be removed.
         """
-        self.remove_agents(node)
-        self.graph.remove_node(node)
+        pass
 
     # Add and remove agents ------------------------------------------------- #
 
@@ -114,22 +108,11 @@ class Network(Object):
                 with each entry being an :class:`AgentNode` of the network.
                 If none is passed, new nodes will be created for each agent.
         """
-
-        if positions is None:
-            for agent in agents:
-                node = self.add_node()
-                node.add(agent)
-                self.positions[agent] = node
-        else:
-            for agent, node in zip(agents, positions):
-                node.add(agent)
-                self.positions[agent] = node
+        pass
 
     def remove_agents(self, agents):
         """ Removes agents from the network. """
-        for agent in make_list(agents):
-            self.positions[agent].remove(agent)
-            del self.positions[agent]
+        pass
 
     # Move and select agents ------------------------------------------------ #
 
@@ -140,10 +123,7 @@ class Network(Object):
             agent (Agent): Instance of the agent.
             node (AgentNode): New position of the agent.
         """
-
-        node.add(agent)
-        self.positions[agent].remove(agent)
-        self.positions[agent] = node
+        pass
 
     def neighbors(self, agent):
         """ Select agents from neighboring nodes.
@@ -155,7 +135,4 @@ class Network(Object):
         Returns:
             AgentIter: Iterator over the selected neighbors.
         """
-
-        # TODO Improve
-        nodes = self.graph.neighbors(self.positions[agent])
-        return AgentIter(self.model, itertools.chain.from_iterable(nodes))
+        pass

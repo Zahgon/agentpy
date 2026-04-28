@@ -11,7 +11,7 @@ class AgentpyError(Exception):
 
 
 def make_none(*args, **kwargs):
-    return None
+    pass
 
 
 class InfoStr(str):
@@ -22,44 +22,18 @@ class InfoStr(str):
 
 def make_matrix(shape, loc_type=make_none, list_type=list, pos=None):
     """ Returns a nested list with given shape and class instance. """
-
-    if pos is None:
-        pos = ()
-
-    if len(shape) == 1:
-        return list_type([loc_type(pos+(i,))
-                          for i in range(shape[0])])
-    return list_type([make_matrix(shape[1:], loc_type, list_type, pos+(i,))
-                      for i in range(shape[0])])
+    pass
 
 
 def make_list(element, keep_none=False):
     """ Turns element into a list of itself
     if it is not of type list or tuple. """
-
-    if element is None and not keep_none:
-        element = []  # Convert none to empty list
-    if not isinstance(element, (list, tuple, set, ndarray)):
-        element = [element]
-    elif isinstance(element, (tuple, set)):
-        element = list(element)
-
-    return element
+    pass
 
 
 def param_tuples_to_salib(param_ranges_tuples):
     """ Convert param_ranges to SALib Format """
-
-    param_ranges_salib = {
-        'num_vars': len(param_ranges_tuples),
-        'names': list(param_ranges_tuples.keys()),
-        'bounds': []
-    }
-
-    for var_key, var_range in param_ranges_tuples.items():
-        param_ranges_salib['bounds'].append([var_range[0], var_range[1]])
-
-    return param_ranges_salib
+    pass
 
 
 class AttrDict(dict):
@@ -96,8 +70,7 @@ class AttrDict(dict):
         del self[item]
 
     def _short_repr(self):
-        len_ = len(self.keys())
-        return f"AttrDict ({len_} entr{'y' if len_ == 1 else 'ies'})"
+        pass
 
 
 class ListDict(Sequence):
@@ -123,27 +96,17 @@ class ListDict(Sequence):
         return item in self.item_to_position
 
     def extend(self, seq):
-        for s in seq:
-            self.append(s)
+        pass
 
     def append(self, item):
-        if item in self.item_to_position:
-            return
-        self.items.append(item)
-        self.item_to_position[item] = len(self.items)-1
+        pass
 
     def replace(self, old_item, new_item):
-        position = self.item_to_position.pop(old_item)
-        self.item_to_position[new_item] = position
-        self.items[position] = new_item
+        pass
 
     def remove(self, item):
-        position = self.item_to_position.pop(item)
-        last_item = self.items.pop()
-        if position != len(self.items):
-            self.items[position] = last_item
-            self.item_to_position[last_item] = position
+        pass
 
     def pop(self, index):
         """ Remove an object from the group by index. """
-        self.remove(self[index])
+        pass
